@@ -11,29 +11,34 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.user,
     required this.onExplore,
+    this.onCategory,
     required this.onTemplate,
     required this.onCreate,
   });
   final CardMakerUser user;
   final VoidCallback onExplore;
+  final ValueChanged<String>? onCategory;
   final ValueChanged<CardTemplate> onTemplate;
   final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) => SafeArea(
     child: ListView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 100),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 104),
       children: [
         Row(
           children: [
-            CircleAvatar(
-              backgroundColor: const Color(0xFFE9DFFF),
-              child: Text(
-                user.name.isNotEmpty ? user.name[0].toUpperCase() : 'M',
-                style: const TextStyle(
-                  color: AppTheme.plum,
-                  fontWeight: FontWeight.bold,
-                ),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppTheme.plum,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.card_giftcard_rounded,
+                color: Colors.white,
+                size: 21,
               ),
             ),
             const SizedBox(width: 12),
@@ -42,98 +47,104 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Xin chào, ${user.name} 👋',
+                    'Tạo thiệp vui nhé, ${user.name.split(' ').first}!',
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const Text(
-                    'Hôm nay bạn muốn gửi điều gì?',
+                    'Chọn mẫu thiệp bạn muốn gửi hôm nay',
                     style: TextStyle(color: AppTheme.muted, fontSize: 12),
                   ),
                 ],
               ),
             ),
             IconButton(
-              onPressed: () => _message(context, 'Bạn đã cập nhật!'),
+              onPressed: () => _message(context, 'Chưa hỗ trợ thông báo đẩy.'),
               icon: const Icon(Icons.notifications_none_rounded),
             ),
           ],
         ),
-        const SizedBox(height: 20),
-        TextField(
-          readOnly: true,
-          onTap: onExplore,
-          decoration: const InputDecoration(
-            hintText: 'Tìm kiếm mẫu thiệp...',
-            prefixIcon: Icon(Icons.search),
-          ),
-        ),
-        const SizedBox(height: 25),
-        _sectionHeading('Danh mục', action: 'Xem tất cả', onTap: onExplore),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        _sectionHeading('Thư viện thiệp', action: 'Tất cả', onTap: onExplore),
+        const SizedBox(height: 10),
         SizedBox(
-          height: 86,
+          height: 34,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            children: const [
-              _CategoryChip('🎂', 'Sinh nhật'),
-              _CategoryChip('💗', 'Tình yêu'),
-              _CategoryChip('🎉', 'Chúc mừng'),
-              _CategoryChip('🙏', 'Cảm ơn'),
-              _CategoryChip('🎄', 'Giáng sinh'),
-              _CategoryChip('🎈', 'Lễ hội'),
+            children: [
+              for (final category in templateCategories)
+                Padding(
+                  padding: const EdgeInsets.only(right: 7),
+                  child: ActionChip(
+                    label: Text(category),
+                    onPressed: category == 'Tất cả'
+                        ? onExplore
+                        : () => onCategory?.call(category),
+                    backgroundColor: Colors.white,
+                    side: BorderSide.none,
+                    labelStyle: const TextStyle(
+                      fontSize: 11,
+                      color: AppTheme.ink,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 14),
         Container(
-          height: 168,
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF7751C5), Color(0xFFB38CE6)],
-            ),
-            borderRadius: BorderRadius.circular(26),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
           ),
-          child: Row(
+          child: Column(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Món quà nhỏ\ntừ trái tim',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        height: 1.15,
-                      ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Mẫu nổi bật',
+                    style: TextStyle(
+                      color: AppTheme.ink,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      height: 1.15,
                     ),
-                    const SizedBox(height: 10),
-                    FilledButton.tonal(
-                      onPressed: onCreate,
-                      child: const Text('Tạo ngay'),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(width: 10),
+                  TextButton(
+                    onPressed: onExplore,
+                    child: const Text('Xem tất cả'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 120,
+                child: GestureDetector(
+                  onTap: () => onTemplate(templates.first),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: TemplateArt(template: templates.first),
+                  ),
                 ),
               ),
-              const Text('💌', style: TextStyle(fontSize: 72)),
             ],
           ),
         ),
         const SizedBox(height: 27),
         _sectionHeading(
-          'Mẫu thiệp nổi bật',
+          'Khám phá mẫu thiệp',
           action: 'Xem tất cả',
           onTap: onExplore,
         ),
         const SizedBox(height: 14),
         SizedBox(
-          height: 210,
+          height: 172,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: 5,
@@ -170,48 +181,21 @@ Widget _sectionHeading(String title, {String? action, VoidCallback? onTap}) =>
       ],
     );
 
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip(this.emoji, this.title);
-  final String emoji, title;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 72,
-    margin: const EdgeInsets.only(right: 12),
-    child: Column(
-      children: [
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Center(
-            child: Text(emoji, style: const TextStyle(fontSize: 24)),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          title,
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: AppTheme.muted),
-        ),
-      ],
-    ),
-  );
-}
-
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key, required this.onTemplate});
+  const ExploreScreen({
+    super.key,
+    required this.onTemplate,
+    this.initialCategory = 'Tất cả',
+  });
+  final String initialCategory;
   final ValueChanged<CardTemplate> onTemplate;
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  String category = 'Tất cả', query = '';
+  late String category = widget.initialCategory;
+  String query = '';
   @override
   Widget build(BuildContext context) {
     final items = templates
@@ -289,8 +273,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
             child: GridView.builder(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
               itemCount: items.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 260,
                 childAspectRatio: .68,
                 crossAxisSpacing: 14,
                 mainAxisSpacing: 14,

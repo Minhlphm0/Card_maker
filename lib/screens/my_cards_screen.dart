@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../models/card_element.dart';
 import '../models/card_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/paper_icon.dart';
+import '../widgets/template_art.dart';
 
 class MyCardsScreen extends StatelessWidget {
   const MyCardsScreen({
@@ -89,8 +91,8 @@ class MyCardsScreen extends StatelessWidget {
               return GridView.builder(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                 itemCount: items.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 260,
                   childAspectRatio: .72,
                   crossAxisSpacing: 14,
                   mainAxisSpacing: 14,
@@ -122,7 +124,6 @@ class MyCardsScreen extends StatelessWidget {
                                     await _rename(context, card);
                                   } else if (value == 'copy') {
                                     onCopy(card);
-                                    _message(context, 'Đã sao chép thiệp.');
                                   }
                                 },
                                 itemBuilder: (_) => const [
@@ -196,7 +197,7 @@ class MyCardsScreen extends StatelessWidget {
             color: const Color(0xFFECE5FC),
             borderRadius: BorderRadius.circular(40),
           ),
-          child: Icon(icon, size: 54, color: AppTheme.plum),
+          child: const Center(child: PaperIcon(PaperKind.envelope, size: 72)),
         ),
         const SizedBox(height: 18),
         Text(
@@ -294,6 +295,12 @@ class _CardThumbnail extends StatelessWidget {
       ),
       child: Stack(
         children: [
+          Positioned.fill(
+            child: TemplateCanvasDecoration(
+              template: card.template,
+              colors: card.backgroundColors,
+            ),
+          ),
           for (final element in card.elements)
             Align(
               alignment: Alignment(

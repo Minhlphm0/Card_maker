@@ -177,7 +177,7 @@ class _CardPreviewScreenState extends State<CardPreviewScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.save_outlined),
-                    label: const Text('Lưu bản thiết kế'),
+                    label: const Text('Lưu thiết kế'),
                   ),
                 ),
                 const SizedBox(height: 8),

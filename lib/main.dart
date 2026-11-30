@@ -24,6 +24,7 @@ class CardMakerApp extends StatelessWidget {
     title: 'CardMaker',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
+    themeMode: ThemeMode.light,
     home: AuthGate(authService: authService, cardRepository: cardRepository),
   );
 }

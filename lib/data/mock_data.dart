@@ -1,3 +1,5 @@
+import '../widgets/print_designs.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/card_element.dart';
@@ -23,18 +25,34 @@ CardTemplate _template({
   required String style,
   required List<String> decorations,
   required List<String> tags,
-}) => CardTemplate(
-  id: id,
-  name: name,
-  category: category,
-  emoji: emoji,
-  colors: colors,
-  description: description,
-  headline: headline,
-  style: style,
-  decorations: decorations,
-  tags: tags,
-);
+}) {
+  final print = prints[id];
+  if (print != null) {
+    return CardTemplate(
+      id: '${id}_press1',
+      name: print.name,
+      category: category,
+      emoji: emoji,
+      colors: [print.paper, print.paper],
+      description: print.headline,
+      tags: tags,
+      headline: print.headline,
+      style: print.style,
+    );
+  }
+  return CardTemplate(
+    id: id,
+    name: name,
+    category: category,
+    emoji: emoji,
+    colors: colors,
+    description: description,
+    headline: headline,
+    style: style,
+    decorations: decorations,
+    tags: tags,
+  );
+}
 
 final templates = <CardTemplate>[
   _template(

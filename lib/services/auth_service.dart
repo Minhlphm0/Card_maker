@@ -1,4 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../models/user.dart';
 
@@ -19,6 +21,9 @@ abstract interface class AuthService {
   });
 
   Future<void> signOut();
+  Future<void> signInGoogle();
+  Future<void> resetPassword(String email);
+  Future<void> setRememberSignIn(bool remember);
 
   Future<CardMakerUser> updateDisplayName(String fullName);
 }
@@ -28,6 +33,67 @@ class FirebaseAuthService implements AuthService {
     : _auth = firebaseAuth ?? FirebaseAuth.instance;
 
   final FirebaseAuth _auth;
+  static Future<void>? googleInitialization;
+  @override
+  Future<void> setRememberSignIn(bool remember) async {
+    if (kIsWeb) {
+      await _auth.setPersistence(
+        remember ? Persistence.LOCAL : Persistence.SESSION,
+      );
+    }
+  }
+
+  @override
+  Future<void> resetPassword(String email) async {
+    if (!_isValidEmail(email.trim())) {
+      throw const AuthServiceException('Vui lòng nhập email hợp lệ trước.');
+    }
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (error) {
+      throw AuthServiceException(_messageFor(error));
+    }
+  }
+
+  @override
+  Future<void> signInGoogle() async {
+    try {
+      if (kIsWeb) {
+        await _auth.signInWithPopup(
+          GoogleAuthProvider()
+            ..setCustomParameters({'prompt': 'select_account'}),
+        );
+      } else {
+        try {
+          await (googleInitialization ??= GoogleSignIn.instance.initialize());
+        } catch (_) {
+          googleInitialization = null;
+          rethrow;
+        }
+        final account = await GoogleSignIn.instance.authenticate();
+        await _auth.signInWithCredential(
+          GoogleAuthProvider.credential(
+            idToken: account.authentication.idToken,
+          ),
+        );
+      }
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) return;
+      throw AuthServiceException(
+        'Google: ${error.code.name}. ${error.description ?? ""}',
+      );
+    } on FirebaseAuthException catch (error) {
+      if ([
+        'popup-closed-by-user',
+        'cancelled-popup-request',
+      ].contains(error.code)) {
+        return;
+      }
+      throw AuthServiceException(
+        'Google: ${error.code}. ${error.message ?? ""}',
+      );
+    }
+  }
 
   @override
   CardMakerUser? getCurrentUser() {

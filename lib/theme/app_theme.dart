@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const plum = Color(0xFF7955C8);
-  static const ink = Color(0xFF252238);
-  static const muted = Color(0xFF89869A);
-  static const canvas = Color(0xFFF8F7FC);
+  static const plum = Color(0xFF6554E8);
+  static const ink = Color(0xFF252344);
+  static const muted = Color(0xFF88879A);
+  static const canvas = Color(0xFFF8F8FC);
 
   static final light = ThemeData(
     useMaterial3: true,
@@ -21,15 +21,15 @@ class AppTheme {
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFECEAF2)),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE8E8F2)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: plum, width: 1.5),
       ),
     ),
@@ -37,7 +37,7 @@ class AppTheme {
       color: Colors.white,
       elevation: 1,
       shadowColor: const Color(0x127955C8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
   );
 }

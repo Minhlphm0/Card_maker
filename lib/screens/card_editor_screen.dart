@@ -1,3 +1,5 @@
+import '../widgets/print_designs.dart';
+
 import 'package:flutter/material.dart';
 
 import '../models/card_element.dart';
@@ -6,6 +8,7 @@ import '../models/card_template.dart';
 import '../services/image_picker_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/template_art.dart';
+import '../widgets/paper_icon.dart';
 import '../widgets/sticker_picker.dart';
 import 'card_preview_screen.dart';
 
@@ -70,12 +73,15 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         content: widget.template.headline.isEmpty
             ? widget.template.name
             : widget.template.headline,
-        position: Offset(.5, widget.template.style == 'photo' ? .78 : .53),
+        position:
+            printsByStyle[widget.template.style]?.anchor ??
+            Offset(.5, widget.template.style == 'photo' ? .78 : .53),
         color:
-            widget.template.style == 'christmas' ||
-                widget.template.style == 'graduation'
-            ? Colors.white
-            : const Color(0xFF493653),
+            printsByStyle[widget.template.style]?.ink ??
+            (widget.template.style == 'christmas' ||
+                    widget.template.style == 'graduation'
+                ? Colors.white
+                : const Color(0xFF493653)),
         fontSize: widget.template.style == 'photo' ? 27 : 25,
       ),
     );
@@ -209,6 +215,11 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
       ),
       actions: [
         IconButton(
+          tooltip: 'Lưu thiết kế',
+          onPressed: isSaving ? null : _save,
+          icon: const Icon(Icons.save_outlined),
+        ),
+        IconButton(
           tooltip: 'Hoàn tác',
           onPressed: undoStack.isEmpty ? null : undo,
           icon: const Icon(Icons.undo),
@@ -221,7 +232,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         TextButton.icon(
           onPressed: _preview,
           icon: const Icon(Icons.visibility_outlined),
-          label: const Text('Xem'),
+          label: const Text('Xem trước'),
         ),
       ],
     ),
@@ -230,7 +241,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
-              final w = box.maxWidth - 36;
+              final w = (box.maxWidth - 36).clamp(0.0, 520.0);
               final h = w * 1.25;
               return Center(
                 child: SingleChildScrollView(
@@ -478,7 +489,22 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 22, color: enabled ? AppTheme.plum : AppTheme.muted),
+          if (icon == Icons.delete_outline)
+            Icon(
+              icon,
+              size: 28,
+              color: enabled ? AppTheme.plum : AppTheme.muted,
+            )
+          else
+            PaperIcon(
+              icon == Icons.text_fields
+                  ? PaperKind.text
+                  : icon == Icons.emoji_emotions_outlined
+                  ? PaperKind.sticker
+                  : icon == Icons.palette_outlined
+                  ? PaperKind.palette
+                  : PaperKind.photo,
+            ),
           const SizedBox(height: 4),
           Text(
             title,
@@ -642,6 +668,7 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
 
   Future<void> _save() async {
     if (isSaving) return;
+    setState(() => isSaving = true);
     final c = TextEditingController(
       text: widget.initialCard?.title ?? widget.template.name,
     );
@@ -676,8 +703,11 @@ class _CardEditorScreenState extends State<CardEditorScreen> {
         ],
       ),
     );
-    if (name == null || name.isEmpty || !mounted) return;
-    setState(() => isSaving = true);
+    if (!mounted) return;
+    if (name == null || name.trim().isEmpty) {
+      setState(() => isSaving = false);
+      return;
+    }
     try {
       final now = DateTime.now();
       if (widget.onPersist != null) {

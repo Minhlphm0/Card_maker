@@ -8,10 +8,106 @@ import 'package:my_app/models/user.dart';
 import 'package:my_app/models/card_model.dart';
 import 'package:my_app/models/card_template.dart';
 import 'package:my_app/screens/card_editor_screen.dart';
+import 'package:my_app/screens/main_shell.dart';
+import 'package:my_app/screens/profile_screens.dart';
+import 'package:my_app/screens/auth_screens.dart';
 import 'package:my_app/services/auth_service.dart';
 import 'package:my_app/services/card_service.dart';
 
 void main() {
+  testWidgets('save opens one dialog and cancellation releases save lock', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CardEditorScreen(template: blankCardTemplate, onSave: (_) {}),
+      ),
+    );
+    final save = find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == 'Lưu thiết kế',
+    );
+    final callback = tester.widget<IconButton>(save).onPressed!;
+    callback();
+    callback();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IconButton>(save).onPressed, isNotNull);
+  });
+  testWidgets('Google blocks repeated taps and cancellation allows retry', (
+    tester,
+  ) async {
+    final auth = _FakeAuthService();
+    auth.googlePending = Completer<void>();
+    await tester.pumpWidget(MaterialApp(home: LoginScreen(authService: auth)));
+    final button = find.widgetWithText(OutlinedButton, 'Tiếp tục với Google');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pump();
+    await tester.tap(button);
+    expect(auth.googleCalls, 1);
+    auth.googlePending!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+    auth.googlePending = Completer<void>();
+    await tester.tap(button);
+    auth.googlePending!.completeError(
+      const AuthServiceException('Google: test failure'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Google: test failure'), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+  });
+  testWidgets('home category filters explore and view all resets it', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MainShell(
+          user: CardMakerUser(
+            uid: 'test-user',
+            name: 'Test',
+            email: 'test@example.com',
+          ),
+          authService: _FakeAuthService(),
+          cardRepository: _FakeCardRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final category in templateCategories.skip(1)) {
+      await tester.ensureVisible(find.text(category).first);
+      await tester.tap(find.text(category).first);
+      await tester.pumpAndSettle();
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, category),
+      );
+      expect(chip.selected, isTrue);
+      await tester.tap(find.text('Trang chủ').last);
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text('Xem tất cả').first);
+    await tester.tap(find.text('Xem tất cả').first);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Tất cả'))
+          .selected,
+      isTrue,
+    );
+  });
+
+  testWidgets('settings has no dark mode or fake notification toggle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    expect(find.text('Chế độ tối'), findsNothing);
+    expect(find.byType(Switch), findsNothing);
+    expect(find.text('Chưa hỗ trợ thông báo đẩy'), findsOneWidget);
+  });
   testWidgets('splash, onboarding, sign-in and main navigation work', (
     tester,
   ) async {
@@ -37,12 +133,12 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'secure123');
     await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
     await tester.pumpAndSettle();
-    expect(find.text('Xin chào, Nguyễn An 👋'), findsOneWidget);
+    expect(find.text('Tạo thiệp vui nhé, Nguyễn!'), findsOneWidget);
 
     await tester.tap(find.text('Khám phá').last);
     await tester.pumpAndSettle();
     expect(find.text('Khám phá'), findsWidgets);
-    expect(find.text('Pastel Birthday'), findsWidgets);
+    expect(find.text('Nến mật ong'), findsWidgets);
   });
 
   testWidgets('invalid credentials do not open the authenticated home', (
@@ -111,7 +207,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
     await tester.pumpAndSettle();
-    expect(find.text('Xin chào, An Nguyen 👋'), findsOneWidget);
+    expect(find.text('Tạo thiệp vui nhé, An!'), findsOneWidget);
   });
 
   test('template and sticker libraries have expected coverage', () {
@@ -151,9 +247,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Happy Birthday!'), findsOneWidget);
+    expect(find.text('Thêm một tuổi'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.emoji_emotions_outlined));
+    await tester.tap(find.text('Sticker'));
     await tester.pumpAndSettle();
     expect(find.text('Chọn Sticker'), findsOneWidget);
     await tester.drag(find.byType(ChoiceChip).first, const Offset(-520, 0));
@@ -165,7 +261,7 @@ void main() {
     await tester.tap(find.text('🎅'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Xem'));
+    await tester.tap(find.text('Xem trước'));
     await tester.pumpAndSettle();
     expect(find.text('Xem trước'), findsOneWidget);
     expect(find.text('🎅'), findsOneWidget);
@@ -178,12 +274,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Happy Birthday!'), findsNothing);
+    expect(find.text('Thêm một tuổi'), findsNothing);
     expect(find.text('Thiệp trống'), findsNothing);
   });
 }
 
 class _FakeAuthService implements AuthService {
+  @override
+  Future<void> setRememberSignIn(bool remember) async {}
+  Completer<void>? googlePending;
+  int googleCalls = 0;
+  @override
+  Future<void> resetPassword(String email) async {}
+  @override
+  Future<void> signInGoogle() async {
+    googleCalls++;
+    await googlePending?.future;
+  }
+
   final _changes = StreamController<CardMakerUser?>.broadcast();
   CardMakerUser? _user;
 

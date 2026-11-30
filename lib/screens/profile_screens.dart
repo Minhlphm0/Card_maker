@@ -193,23 +193,15 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool dark = false, notifications = true;
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Cài đặt')),
     body: ListView(
       children: [
-        SwitchListTile(
-          title: const Text('Chế độ tối'),
-          secondary: const Icon(Icons.dark_mode_outlined),
-          value: dark,
-          onChanged: (v) => setState(() => dark = v),
-        ),
-        SwitchListTile(
-          title: const Text('Thông báo'),
-          secondary: const Icon(Icons.notifications_outlined),
-          value: notifications,
-          onChanged: (v) => setState(() => notifications = v),
+        const ListTile(
+          leading: Icon(Icons.notifications_outlined),
+          title: Text('Thông báo'),
+          subtitle: Text('Chưa hỗ trợ thông báo đẩy'),
         ),
         ListTile(
           leading: const Icon(Icons.language),

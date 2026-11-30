@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../data/mock_data.dart';
 import '../services/auth_service.dart';
@@ -335,6 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (submitting || !form.currentState!.validate()) return;
     setState(() => submitting = true);
     try {
+      await widget.authService.setRememberSignIn(remember);
       await widget.authService.signIn(email: email.text, password: pass.text);
       if (mounted) {
         Navigator.of(context).popUntil((route) => route.isFirst);
@@ -345,6 +347,37 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         _message(context, 'Không thể đăng nhập. Hãy kiểm tra mạng và thử lại.');
       }
+    } finally {
+      if (mounted) setState(() => submitting = false);
+    }
+  }
+
+  Future<void> googleLogin() async {
+    if (submitting) return;
+    setState(() => submitting = true);
+    try {
+      await widget.authService.setRememberSignIn(remember);
+      await widget.authService.signInGoogle();
+    } catch (error) {
+      if (mounted) _message(context, error.toString());
+    } finally {
+      if (mounted) setState(() => submitting = false);
+    }
+  }
+
+  Future<void> resetPassword() async {
+    if (submitting) return;
+    setState(() => submitting = true);
+    try {
+      await widget.authService.resetPassword(email.text);
+      if (mounted) {
+        _message(
+          context,
+          'Nếu email có tài khoản, hãy kiểm tra thư đặt lại mật khẩu.',
+        );
+      }
+    } catch (error) {
+      if (mounted) _message(context, error.toString());
     } finally {
       if (mounted) setState(() => submitting = false);
     }
@@ -416,22 +449,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   Row(
                     children: [
-                      Checkbox(
-                        value: remember,
-                        onChanged: (v) => setState(() => remember = v ?? false),
-                      ),
+                      if (kIsWeb)
+                        Checkbox(
+                          value: remember,
+                          onChanged: (v) =>
+                              setState(() => remember = v ?? false),
+                        ),
                       const Expanded(
                         child: Text(
-                          'Ghi nhớ đăng nhập',
+                          kIsWeb
+                              ? 'Ghi nhớ đăng nhập'
+                              : 'Giữ phiên đến khi đăng xuất',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       TextButton(
-                        onPressed: () => _message(
-                          context,
-                          'Chức năng khôi phục mật khẩu sẽ sớm có mặt.',
-                        ),
+                        onPressed: submitting ? null : resetPassword,
                         child: const Text('Quên mật khẩu?'),
                       ),
                     ],
@@ -457,10 +491,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: double.infinity,
                     height: 52,
                     child: OutlinedButton.icon(
-                      onPressed: () => _message(
-                        context,
-                        'Đăng nhập Google chưa được cấu hình.',
-                      ),
+                      onPressed: submitting ? null : googleLogin,
                       icon: const Icon(Icons.g_mobiledata, size: 28),
                       label: const Text('Tiếp tục với Google'),
                     ),

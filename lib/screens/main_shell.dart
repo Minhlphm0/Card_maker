@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/card_template.dart';
+import '../widgets/paper_icon.dart';
 import '../models/card_model.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
@@ -28,6 +29,13 @@ class MainShell extends StatefulWidget {
 
 class MainShellState extends State<MainShell> {
   int tab = 0;
+  String exploreCategory = 'Tất cả';
+  int exploreRevision = 0;
+  void openCategory(String category) => setState(() {
+    exploreCategory = category;
+    exploreRevision++;
+    tab = 1;
+  });
   int cardsRetryToken = 0;
   late CardRepository cardService;
   late Stream<List<CardModel>> cardsStream;
@@ -110,6 +118,7 @@ class MainShellState extends State<MainShell> {
           updatedAt: now,
         ),
       );
+      if (mounted) _showMessage('Đã sao chép thiệp.');
     } catch (_) {
       if (mounted) _showMessage('Không thể sao chép thiệp. Vui lòng thử lại.');
     }
@@ -120,11 +129,16 @@ class MainShellState extends State<MainShell> {
     final pages = [
       HomeScreen(
         user: user,
-        onExplore: () => chooseTab(1),
+        onExplore: () => openCategory('Tất cả'),
+        onCategory: openCategory,
         onTemplate: (template) => openEditor(template),
         onCreate: openBlankEditor,
       ),
-      ExploreScreen(onTemplate: (template) => openEditor(template)),
+      ExploreScreen(
+        key: ValueKey(exploreRevision),
+        initialCategory: exploreCategory,
+        onTemplate: (template) => openEditor(template),
+      ),
       MyCardsScreen(
         cards: cardsStream,
         onCreate: openBlankEditor,
@@ -153,6 +167,8 @@ class MainShellState extends State<MainShell> {
           : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFECE9FF),
         selectedIndex: tab,
         onDestinationSelected: chooseTab,
         destinations: const [
@@ -162,12 +178,12 @@ class MainShellState extends State<MainShell> {
             label: 'Trang chủ',
           ),
           NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
+            icon: PaperIcon(PaperKind.templates),
             selectedIcon: Icon(Icons.explore),
             label: 'Khám phá',
           ),
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
+            icon: PaperIcon(PaperKind.envelope),
             selectedIcon: Icon(Icons.dashboard),
             label: 'Thiệp của tôi',
           ),

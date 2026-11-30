@@ -12,7 +12,12 @@
           "package_name": "com.phamminhly.cardmaker"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "275175832593-n35kde4417gkcc1o8r62pt1s768dq2ki.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC_E7MAzTU7H2f5rbaDwdalKLfVThVeRVA"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "275175832593-n35kde4417gkcc1o8r62pt1s768dq2ki.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

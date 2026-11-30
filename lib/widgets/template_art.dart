@@ -1,3 +1,5 @@
+import '../widgets/print_designs.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,6 +18,41 @@ class TemplateArt extends StatelessWidget {
       final w = box.maxWidth.isFinite ? box.maxWidth : 300.0;
       final h = box.maxHeight.isFinite ? box.maxHeight : w * 1.25;
       final scale = math.min(w, h) / 220;
+      final print = printsByStyle[template.style];
+      if (print != null) {
+        return AspectRatio(
+          aspectRatio: .8,
+          child: FittedBox(
+            fit: BoxFit.contain,
+            child: SizedBox(
+              width: 320,
+              height: 400,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CustomPaint(painter: _TemplatePainter(template)),
+                  Align(
+                    alignment: Alignment(
+                      print.anchor.dx * 2 - 1,
+                      print.anchor.dy * 2 - 1,
+                    ),
+                    child: Text(
+                      template.headline,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 25,
+                        color: print.ink,
+                        fontWeight: FontWeight.w700,
+                        height: 1.12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
       return ClipRRect(
         borderRadius: BorderRadius.circular(compact ? 17 : 24),
         child: Stack(
@@ -304,6 +341,10 @@ class _TemplatePainter extends CustomPainter {
             colors: colors.length >= 3 ? colors : [...colors, colors.last],
           ).createShader(rect),
       );
+    }
+    if (printsByStyle.containsKey(template.style)) {
+      drawPrint(canvas, size, template);
+      return;
     }
     final w = size.width, h = size.height;
     if (paintFill) {
