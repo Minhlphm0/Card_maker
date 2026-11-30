@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "275175832593",
+    "project_id": "card-maker-57dc1",
+    "storage_bucket": "card-maker-57dc1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:275175832593:android:59d1da7bb7ea38182405b0",
+        "android_client_info": {
+          "package_name": "com.phamminhly.cardmaker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_E7MAzTU7H2f5rbaDwdalKLfVThVeRVA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

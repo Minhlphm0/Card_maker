@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsExistingCard() {
+      return signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    function validCard() {
+      return request.resource.data.keys().hasAll([
+          'userId', 'title', 'templateId', 'templateConfig',
+          'backgroundConfig', 'elements', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.templateId is string
+        && request.resource.data.templateConfig is map
+        && request.resource.data.backgroundConfig is map
+        && request.resource.data.elements is list
+        && request.resource.data.elements.size() <= 100
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /cards/{cardId} {
+      allow read, delete: if ownsExistingCard();
+      allow create: if signedIn() && validCard();
+      allow update: if ownsExistingCard()
+        && validCard()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "card-maker-57dc1",
+          "appId": "1:275175832593:android:59d1da7bb7ea38182405b0",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "card-maker-57dc1",
+          "configurations": {
+            "android": "1:275175832593:android:59d1da7bb7ea38182405b0",
+            "web": "1:275175832593:web:ade4649c79ac62ad2405b0"
+          }
+        }
+      }
+    }
+  }
+}
